@@ -3,7 +3,7 @@
 // Firebase-basierte Sprachnotizen mit Kategorien
 // ============================================================
 
-const APP_VERSION = '5.4.7';
+const APP_VERSION = '5.4.8';
 
 // Aus dem Board: ?aktion=aufnahme öffnet nach dem Start direkt das Aufnahmefenster
 let startAktion = (() => {
@@ -4511,9 +4511,10 @@ async function checkAppUpdateManual() {
     }
 }
 
-['version-overlay', 'app-version-menu', 'app-version-display'].forEach((id) => {
+['version-header-badge', 'app-version-menu', 'app-version-display'].forEach((id) => {
     const node = document.getElementById(id);
     if (node) {
+        if (id === 'version-header-badge') node.textContent = `v${APP_VERSION}`;
         node.style.cursor = 'pointer';
         node.addEventListener('click', (ev) => {
             ev.stopPropagation();
