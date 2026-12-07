@@ -3,7 +3,7 @@
 // Firebase-basierte Sprachnotizen mit Kategorien
 // ============================================================
 
-const APP_VERSION = '5.4.6';
+const APP_VERSION = '5.4.7';
 
 // Aus dem Board: ?aktion=aufnahme öffnet nach dem Start direkt das Aufnahmefenster
 let startAktion = (() => {
@@ -4476,6 +4476,49 @@ window.addEventListener('message', async (e) => {
                 }, '*');
             }
         } catch {}
+    }
+});
+
+async function checkAppUpdateManual() {
+    const applyReload = async () => {
+        try {
+            if ('caches' in window) {
+                const ks = await caches.keys();
+                await Promise.all(ks.map((k) => caches.delete(k)));
+            }
+            if ('serviceWorker' in navigator) {
+                const regs = await navigator.serviceWorker.getRegistrations();
+                await Promise.all(regs.map((r) => r.update().catch(() => {})));
+            }
+        } catch {}
+        const u = new URL(window.location.href);
+        u.searchParams.set('_r', String(Date.now()));
+        window.location.replace(u.toString());
+    };
+    try {
+        const res = await fetch(`./version.json?t=${Date.now()}`, { cache: 'no-store' });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const d = await res.json();
+        const remoteVer = d && typeof d.version === 'string' ? d.version.trim() : '';
+        if (remoteVer && remoteVer !== APP_VERSION) {
+            showToast(`Neue Version v${remoteVer} gefunden – wird geladen…`, 'info');
+            setTimeout(applyReload, 500);
+        } else {
+            showToast(`✓ Remembers v${APP_VERSION} ist aktuell!`, 'success');
+        }
+    } catch {
+        showToast(`Installiert: v${APP_VERSION} (Update-Check offline nicht möglich)`, 'info');
+    }
+}
+
+['version-overlay', 'app-version-menu', 'app-version-display'].forEach((id) => {
+    const node = document.getElementById(id);
+    if (node) {
+        node.style.cursor = 'pointer';
+        node.addEventListener('click', (ev) => {
+            ev.stopPropagation();
+            checkAppUpdateManual();
+        });
     }
 });
 
